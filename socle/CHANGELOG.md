@@ -25,6 +25,9 @@ Un même numéro couvre les quatre artefacts : `com.socle:auth-lib`, `com.socle:
   qui est idempotent.
 - Les versions de Testcontainers ne sont plus gérées par Spring Boot 4 : leur BOM est importé
   par `socle-bom`, que `auth-service` importe désormais lui aussi.
+- `spring-boot-starter-restclient` ajouté à `auth-lib` et `auth-service`. Spring Boot 4 a
+  séparé les auto-configurations en modules : sans lui, le bean `RestClient.Builder` n'existe
+  pas et le contexte refuse de démarrer.
 
 Aucun changement fonctionnel. Les versions Maven publiées étant immuables sur GitHub Packages,
 un nouveau numéro est nécessaire dès qu'une publication a été partiellement effectuée.

@@ -9,6 +9,12 @@ Un même numéro couvre les quatre artefacts : `com.socle:auth-lib`, `com.socle:
 
 ## [Non publié]
 
+> **1.0.2 est la première version complète.**
+> `1.0.0` et `1.0.1` sont des publications partielles, produites pendant la mise au point de
+> la chaîne : `1.0.1` a bien publié les artefacts Maven et npm, mais pas l'image Docker. Ne
+> pas les utiliser. Les numéros publiés sur GitHub Packages étant immuables, ils ne peuvent
+> pas être rejoués.
+
 ## [1.0.2]
 
 ### Corrigé

@@ -212,4 +212,4 @@ adaptations.
 | Réinitialisation de mot de passe en autonomie | Contournable par SQL au début | Dès que le support devient pénible |
 | Chiffrement du secret OIDC en base | L'accès à la base est déjà restreint | Si un client l'exige |
 | Journal d'audit des connexions | Aucune obligation à ce stade | Si un client demande une traçabilité formelle |
-| Intégration continue | Un script de déploiement suffit à cette échelle | À partir de cinq projets actifs |
+| Intégration continue sur les projets clients | Le socle en a une, les projets clients se contentent du script de déploiement | À partir de cinq projets actifs |

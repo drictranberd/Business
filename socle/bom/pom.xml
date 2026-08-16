@@ -11,7 +11,7 @@
 
     <name>socle-bom</name>
     <description>Versions coherentes des composants du socle</description>
-    <url>https://github.com/drictranberd/socle</url>
+    <url>https://github.com/drictranberd/Business</url>
 
     <!--
       Interet du BOM : un projet client importe ce fichier et declare ensuite ses
@@ -55,7 +55,7 @@
         <repository>
             <id>github</id>
             <name>GitHub Packages</name>
-            <url>https://maven.pkg.github.com/drictranberd/socle</url>
+            <url>https://maven.pkg.github.com/drictranberd/Business</url>
         </repository>
     </distributionManagement>
 

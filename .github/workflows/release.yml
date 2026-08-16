@@ -10,6 +10,8 @@ name: Publication
 # publiee correspond donc toujours exactement a un point de l'historique.
 #
 #   git tag -a v1.2.0 -m "Ajout du mode local" && git push origin v1.2.0
+#
+# Les chemins sont relatifs a la racine du depot.
 
 on:
   push:
@@ -48,17 +50,17 @@ jobs:
 
       - name: Positionner la version depuis le tag
         run: |
-          mvn -B -f auth-lib/pom.xml versions:set -DnewVersion=${{ needs.version.outputs.numero }} -DgenerateBackupPoms=false
-          mvn -B -f bom/pom.xml versions:set -DnewVersion=${{ needs.version.outputs.numero }} -DgenerateBackupPoms=false
-          mvn -B -f bom/pom.xml versions:set-property -Dproperty=auth-lib.version -DnewVersion=${{ needs.version.outputs.numero }} -DgenerateBackupPoms=false
+          mvn -B -f socle/auth-lib/pom.xml versions:set -DnewVersion=${{ needs.version.outputs.numero }} -DgenerateBackupPoms=false
+          mvn -B -f socle/bom/pom.xml versions:set -DnewVersion=${{ needs.version.outputs.numero }} -DgenerateBackupPoms=false
+          mvn -B -f socle/bom/pom.xml versions:set-property -Dproperty=auth-lib.version -DnewVersion=${{ needs.version.outputs.numero }} -DgenerateBackupPoms=false
 
       - name: Publier
         env:
           GITHUB_ACTOR: ${{ github.actor }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          mvn -B -f auth-lib/pom.xml clean deploy
-          mvn -B -f bom/pom.xml clean deploy
+          mvn -B -f socle/auth-lib/pom.xml clean deploy
+          mvn -B -f socle/bom/pom.xml clean deploy
 
   angular:
     name: Librairie Angular
@@ -74,15 +76,15 @@ jobs:
           scope: '@drictranberd'
 
       - name: Construire et publier
-        working-directory: ui-lib
+        working-directory: socle/ui-lib
         env:
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          npm ci
+          npm install --no-audit --no-fund
           npm version ${{ needs.version.outputs.numero }} --no-git-tag-version
           npm run build
           # ng-packagr recopie le package.json dans dist : c'est ce dossier qui est publie.
-          cp .npmrc dist/.npmrc 2>/dev/null || true
+          cp .npmrc dist/.npmrc
           npm publish ./dist
 
   image:
@@ -100,9 +102,12 @@ jobs:
 
       - uses: docker/build-push-action@v6
         with:
-          context: auth-service
-          file: auth-service/Dockerfile
+          context: socle/auth-service
+          file: socle/auth-service/Dockerfile
           push: true
           tags: |
             ghcr.io/drictranberd/socle-auth-service:${{ needs.version.outputs.numero }}
             ghcr.io/drictranberd/socle-auth-service:latest
+          # Rattache l'image au depot dans l'interface GitHub Packages.
+          labels: |
+            org.opencontainers.image.source=https://github.com/drictranberd/Business

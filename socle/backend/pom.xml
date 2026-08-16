@@ -37,7 +37,7 @@
 	<repositories>
 		<repository>
 			<id>github</id>
-			<url>https://maven.pkg.github.com/drictranberd/socle</url>
+			<url>https://maven.pkg.github.com/drictranberd/Business</url>
 			<releases><enabled>true</enabled></releases>
 			<!-- Les SNAPSHOT ne sont jamais tires du registre : une version livree chez un
 			     client doit etre reproductible. Pendant le developpement d'une librairie,

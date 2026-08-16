@@ -14,11 +14,11 @@
 
     <name>auth-lib</name>
     <description>Librairie d'authentification a inclure dans chaque back metier</description>
-    <url>https://github.com/drictranberd/socle</url>
+    <url>https://github.com/drictranberd/Business</url>
 
     <scm>
-        <connection>scm:git:https://github.com/drictranberd/socle.git</connection>
-        <url>https://github.com/drictranberd/socle</url>
+        <connection>scm:git:https://github.com/drictranberd/Business.git</connection>
+        <url>https://github.com/drictranberd/Business</url>
     </scm>
 
     <properties>
@@ -32,7 +32,7 @@
         <repository>
             <id>github</id>
             <name>GitHub Packages</name>
-            <url>https://maven.pkg.github.com/drictranberd/socle</url>
+            <url>https://maven.pkg.github.com/drictranberd/Business</url>
         </repository>
     </distributionManagement>
 

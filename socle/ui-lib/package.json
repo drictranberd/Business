@@ -5,8 +5,8 @@
   "license": "UNLICENSED",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/drictranberd/socle.git",
-    "directory": "ui-lib"
+    "url": "git+https://github.com/drictranberd/Business.git",
+    "directory": "socle/ui-lib"
   },
   "scripts": {
     "build": "ng-packagr -p ng-package.json -c tsconfig.lib.json",

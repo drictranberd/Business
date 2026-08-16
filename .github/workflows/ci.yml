@@ -2,11 +2,16 @@ name: Integration
 
 # Verifie que tout compile a chaque poussee. Sans ce garde-fou, une regression
 # n'apparait qu'au moment de publier une version, donc trop tard.
+#
+# Les chemins sont relatifs a la racine du depot : les workflows doivent vivre
+# dans .github/workflows a la racine, GitHub ne les cherche nulle part ailleurs.
 on:
   push:
     branches: [main]
+    paths: ['socle/**', '.github/workflows/**']
   pull_request:
     branches: [main]
+    paths: ['socle/**', '.github/workflows/**']
 
 jobs:
 
@@ -23,16 +28,16 @@ jobs:
           cache: maven
 
       - name: Librairie d'authentification
-        run: mvn -B -f auth-lib/pom.xml clean install
+        run: mvn -B -f socle/auth-lib/pom.xml clean install
 
       - name: BOM
-        run: mvn -B -f bom/pom.xml clean install
+        run: mvn -B -f socle/bom/pom.xml clean install
 
       - name: Service d'authentification
-        run: mvn -B -f auth-service/pom.xml clean verify
+        run: mvn -B -f socle/auth-service/pom.xml clean verify
 
       - name: Template de back metier
-        run: mvn -B -f backend/pom.xml clean verify
+        run: mvn -B -f socle/backend/pom.xml clean verify
 
   angular:
     name: Angular
@@ -44,10 +49,10 @@ jobs:
         with:
           node-version: '22'
           cache: npm
-          cache-dependency-path: ui-lib/package-lock.json
+          cache-dependency-path: socle/ui-lib/package-lock.json
 
       - name: Librairie
-        working-directory: ui-lib
+        working-directory: socle/ui-lib
         run: |
           npm install --no-audit --no-fund
           npm run build
@@ -64,7 +69,7 @@ jobs:
       # La modification du package.json ne concerne que le workflow, elle n'est pas
       # committee.
       - name: Template de front, contre la librairie construite
-        working-directory: frontend
+        working-directory: socle/frontend
         run: |
           npm pkg set "dependencies.@drictranberd/socle-ui=file:$(ls ../ui-lib/*.tgz)"
           npm install --no-audit --no-fund

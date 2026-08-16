@@ -9,7 +9,18 @@ Un même numéro couvre les quatre artefacts : `com.socle:auth-lib`, `com.socle:
 
 ## [Non publié]
 
-## [1.0.0] — à publier
+## [1.0.1]
+
+### Corrigé
+
+- Chaîne de publication : `npm version` échouait avec `Version not changed` lorsque le numéro
+  du tag correspondait déjà à celui inscrit dans `package.json`. Remplacé par `npm pkg set`,
+  qui est idempotent.
+
+Aucun changement fonctionnel. Les versions Maven publiées étant immuables sur GitHub Packages,
+un nouveau numéro est nécessaire dès qu'une publication a été partiellement effectuée.
+
+## [1.0.0]
 
 Version initiale.
 

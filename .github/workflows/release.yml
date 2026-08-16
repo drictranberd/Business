@@ -81,7 +81,11 @@ jobs:
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           npm install --no-audit --no-fund
-          npm version ${{ needs.version.outputs.numero }} --no-git-tag-version
+          # npm pkg set plutot que npm version : ce dernier echoue avec
+          # "Version not changed" quand le numero demande est deja celui du
+          # package.json, ce qui arrive des que le tag correspond a la version
+          # laissee dans le depot.
+          npm pkg set version=${{ needs.version.outputs.numero }}
           npm run build
           # ng-packagr recopie le package.json dans dist : c'est ce dossier qui est publie.
           cp .npmrc dist/.npmrc

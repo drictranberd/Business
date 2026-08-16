@@ -28,7 +28,23 @@
 	</scm>
 	<properties>
 		<java.version>21</java.version>
+		<socle-bom.version>1.0.0-SNAPSHOT</socle-bom.version>
 	</properties>
+
+	<!-- Importe uniquement pour aligner les versions des dependances communes au socle,
+	     Testcontainers notamment. Le service n'utilise pas auth-lib : il produit les
+	     sessions que celle-ci consomme. -->
+	<dependencyManagement>
+		<dependencies>
+			<dependency>
+				<groupId>com.socle</groupId>
+				<artifactId>socle-bom</artifactId>
+				<version>${socle-bom.version}</version>
+				<type>pom</type>
+				<scope>import</scope>
+			</dependency>
+		</dependencies>
+	</dependencyManagement>
 	<dependencies>
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
@@ -63,6 +79,25 @@
 			<groupId>org.postgresql</groupId>
 			<artifactId>postgresql</artifactId>
 			<scope>runtime</scope>
+		</dependency>
+		<!-- Le test de demarrage du contexte a besoin d'une vraie base : il verifie que les
+		     migrations Flyway s'appliquent et que le schema correspond aux entites, ce que
+		     ddl-auto=validate impose. Testcontainers en fournit une, jetable, le temps du
+		     test. Necessite Docker sur la machine qui lance les tests. -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-testcontainers</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.testcontainers</groupId>
+			<artifactId>postgresql</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.testcontainers</groupId>
+			<artifactId>junit-jupiter</artifactId>
+			<scope>test</scope>
 		</dependency>
 		<dependency>
 			<groupId>org.springframework.boot</groupId>

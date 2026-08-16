@@ -6,7 +6,7 @@
 |---|---|---|
 | JDK | 21 ou plus | `java -version` |
 | Node | 20 ou plus | `node -v` |
-| Docker | récent | `docker -v` |
+| Docker | récent | `docker -v` — requis aussi pour lancer les tests |
 
 Maven n'a pas besoin d'être installé : chaque projet Java embarque son wrapper (`./mvnw`).
 
@@ -123,7 +123,22 @@ cd auth-lib && ./mvnw clean install -DskipTests && cd ../backend && ./mvnw sprin
 
 ## Tests
 
-Aucun test n'est écrit à ce stade. Quand ils viendront, la priorité :
+**Docker est nécessaire pour lancer les tests.** `auth-service` et `backend` démarrent contre un
+PostgreSQL jetable fourni par Testcontainers, dans la même version que la production.
+
+```bash
+cd auth-service && ./mvnw test
+```
+
+Le seul test existant se contente de démarrer l'application. C'est peu, mais il couvre la panne
+la plus coûteuse : il échoue si une migration Flyway est invalide, ou si une entité ne
+correspond plus au schéma. Sans lui, l'écart ne se découvrirait qu'au démarrage chez un client,
+après déploiement.
+
+Le service d'authentification n'a pas besoin d'être joignable pour tester un back métier :
+`auth-lib` ne l'appelle qu'à la première requête portant un cookie, jamais au démarrage.
+
+### Ce qui reste à écrire, par ordre de valeur
 
 1. `AppUserService.authenticateLocal` — compte inexistant, inactif, sans mot de passe, mot de
    passe erroné.

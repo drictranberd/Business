@@ -11,11 +11,20 @@ Un même numéro couvre les quatre artefacts : `com.socle:auth-lib`, `com.socle:
 
 ## [1.0.1]
 
+### Ajouté
+
+- Les tests de démarrage de `auth-service` et `backend` s'exécutent contre un PostgreSQL
+  jetable fourni par Testcontainers, dans la même version qu'en production. Ils vérifient que
+  les migrations Flyway s'appliquent et que le schéma correspond aux entités. **Docker est
+  désormais requis pour lancer les tests.**
+
 ### Corrigé
 
 - Chaîne de publication : `npm version` échouait avec `Version not changed` lorsque le numéro
   du tag correspondait déjà à celui inscrit dans `package.json`. Remplacé par `npm pkg set`,
   qui est idempotent.
+- Les versions de Testcontainers ne sont plus gérées par Spring Boot 4 : leur BOM est importé
+  par `socle-bom`, que `auth-service` importe désormais lui aussi.
 
 Aucun changement fonctionnel. Les versions Maven publiées étant immuables sur GitHub Packages,
 un nouveau numéro est nécessaire dès qu'une publication a été partiellement effectuée.

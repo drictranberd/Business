@@ -1,0 +1,64 @@
+# Journal des modifications
+
+Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
+Versionnement sémantique adossé au contrat d'échange — voir
+[doc/11 — Gestion des versions](doc/11-versions.md).
+
+Un même numéro couvre les quatre artefacts : `com.socle:auth-lib`, `com.socle:socle-bom`,
+`@drictranberd/socle-ui`, `ghcr.io/drictranberd/socle-auth-service`.
+
+## [Non publié]
+
+## [1.0.0] — à publier
+
+Version initiale.
+
+### Ajouté
+
+- **auth-service** — authentification multi-applications. Mot de passe local, SSO OpenID
+  Connect générique, ou les deux, au choix pour chaque application (`auth_application.auth_modes`).
+- **auth-service** — découverte OIDC via `/.well-known/openid-configuration` : Entra, Keycloak,
+  Authentik et Google fonctionnent sans modification de code.
+- **auth-service** — création automatique de l'application et du compte administrateur au
+  premier démarrage, à partir de `socle.bootstrap.*`.
+- **auth-lib** — filtre de session, `@CurrentUser`, chaîne Spring Security auto-configurée,
+  cache local des sessions validées.
+- **socle-ui** — page de connexion adaptative, changement de mot de passe, ossature applicative,
+  thème clair et sombre, design system, gardes de route, intercepteurs.
+- **backend** — template d'API métier : entité auditée, gestion d'erreurs uniforme, verrou
+  optimiste, CRUD d'exemple.
+- **frontend** — template d'application Angular câblé sur la librairie.
+- **deploy** — Caddy avec HTTPS automatique, Docker Compose, scripts de mise en service,
+  déploiement, sauvegarde et restauration.
+
+### Sécurité
+
+- Jetons de session sur 256 bits, stockés uniquement sous forme d'empreinte SHA-256.
+- Mots de passe et clés de service en BCrypt, coût 12.
+- Comparaison à durée constante sur les comptes absents.
+- Limitation des tentatives de connexion, par application et par identifiant.
+- Paramètre `state` vérifié au retour OIDC.
+- Destination post-connexion restreinte à l'hôte du front déclaré.
+- Une clé de service par application, stockée hachée, au lieu d'une clé globale.
+- Aucun en-tête d'identité côté front : l'identité vient exclusivement du cookie validé
+  côté serveur.
+
+### Notes de migration
+
+Aucune : version initiale.
+
+---
+
+<!--
+Modèle pour les versions suivantes.
+
+## [1.1.0] — 2026-09-01
+
+### Ajouté
+### Modifié
+### Corrigé
+### Obsolète        (fonctionne encore, sera retiré à la prochaine majeure)
+### Retiré          (implique une version MAJEURE)
+### Sécurité
+### Notes de migration
+-->

@@ -1,0 +1,67 @@
+spring:
+  application:
+    name: auth-service
+
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:socle_auth}
+    username: ${DB_USER:socle}
+    password: ${DB_PASSWORD:socle}
+
+  jpa:
+    # Le schema appartient a Flyway. Hibernate se contente de verifier qu'il correspond
+    # aux entites : toute divergence fait echouer le demarrage plutot que de corrompre
+    # silencieusement une base client.
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+server:
+  port: ${SERVER_PORT:8080}
+  shutdown: graceful
+
+socle:
+  auth-server:
+    cookie-name: ${COOKIE_NAME:socle-session}
+    # Renseigner un domaine parent (ex. .exemple.fr) pour partager la session entre plusieurs
+    # applications. Laisser vide limite le cookie a l'hote courant.
+    cookie-domain: ${COOKIE_DOMAIN:}
+    cookie-secure: ${COOKIE_SECURE:true}
+    session-ttl: ${SESSION_TTL:8h}
+    allowed-origins: ${ALLOWED_ORIGINS:http://localhost:4200}
+    login-max-attempts: ${LOGIN_MAX_ATTEMPTS:10}
+    login-window: ${LOGIN_WINDOW:5m}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: never
+
+logging:
+  level:
+    root: INFO
+    com.socle.auth: ${LOG_LEVEL:INFO}
+
+---
+# Profil de developpement : HTTP en local, donc cookie non restreint au HTTPS.
+spring:
+  config:
+    activate:
+      on-profile: dev
+
+socle:
+  auth-server:
+    cookie-secure: false
+
+logging:
+  level:
+    com.socle.auth: DEBUG

@@ -1,0 +1,7 @@
+/* Point d'entree unique du design system.
+   Dans le styles.css de l'application :
+   @import '../../ui-lib/src/lib/styles/socle.css'; */
+
+@import './_theme.css';
+@import './_base.css';
+@import './_components.css';

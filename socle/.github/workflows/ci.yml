@@ -1,0 +1,71 @@
+name: Integration
+
+# Verifie que tout compile a chaque poussee. Sans ce garde-fou, une regression
+# n'apparait qu'au moment de publier une version, donc trop tard.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+
+  java:
+    name: Java
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: temurin
+          cache: maven
+
+      - name: Librairie d'authentification
+        run: mvn -B -f auth-lib/pom.xml clean install
+
+      - name: BOM
+        run: mvn -B -f bom/pom.xml clean install
+
+      - name: Service d'authentification
+        run: mvn -B -f auth-service/pom.xml clean verify
+
+      - name: Template de back metier
+        run: mvn -B -f backend/pom.xml clean verify
+
+  angular:
+    name: Angular
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: ui-lib/package-lock.json
+
+      - name: Librairie
+        working-directory: ui-lib
+        run: |
+          npm install --no-audit --no-fund
+          npm run build
+          npm pack ./dist --pack-destination .
+
+      # Le template est verifie contre la librairie qui vient d'etre construite, et non
+      # contre la derniere version publiee : c'est ce qui detecte une rupture avant
+      # qu'elle ne soit publiee. Cela evite aussi d'avoir besoin du registre ici,
+      # y compris avant la toute premiere publication.
+      #
+      # L'archive est installee plutot qu'un chemin "file:" vers le dossier : un chemin
+      # cree un lien symbolique, la librairie resout alors son propre @angular/core et
+      # deux exemplaires d'Angular cohabitent, ce qui fait echouer la compilation.
+      # La modification du package.json ne concerne que le workflow, elle n'est pas
+      # committee.
+      - name: Template de front, contre la librairie construite
+        working-directory: frontend
+        run: |
+          npm pkg set "dependencies.@drictranberd/socle-ui=file:$(ls ../ui-lib/*.tgz)"
+          npm install --no-audit --no-fund
+          npm run build

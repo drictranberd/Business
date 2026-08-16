@@ -1,0 +1,53 @@
+# Point d'entree unique : un seul domaine pour le front, l'API et l'authentification.
+# Tout passe par la meme origine, ce qui evite les questions de CORS et permet au cookie
+# de session d'etre pose sans domaine partage.
+#
+# Le certificat TLS est demande et renouvele automatiquement. Rien a faire, hormis pointer
+# le domaine vers cette machine et ouvrir les ports 80 et 443.
+
+{$DOMAINE} {
+
+	encode gzip zstd
+
+	# En-tetes de securite appliques a toutes les reponses.
+	header {
+		# Impose HTTPS pendant un an, sous-domaines compris.
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		# Empeche le navigateur de deviner un type de contenu different de celui annonce.
+		X-Content-Type-Options "nosniff"
+		# Interdit l'affichage du site dans un cadre exterieur (detournement de clic).
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+
+	# La validation de jeton est un echange entre services, sur le reseau interne du
+	# compose. L'exposer publiquement offrirait une surface d'attaque sur la cle de
+	# service, sans aucun usage legitime depuis un navigateur.
+	handle /api/sessions/* {
+		respond 404
+	}
+
+	# Service d'authentification. Le prefixe est conserve : le service publie bien
+	# ses routes sous /api/auth et /api/oauth2.
+	handle /api/auth/* {
+		reverse_proxy auth:8080
+	}
+
+	handle /api/oauth2/* {
+		reverse_proxy auth:8080
+	}
+
+	# API metier.
+	handle /api/* {
+		reverse_proxy api:8081
+	}
+
+	# Application Angular. try_files renvoie index.html pour les routes gerees cote client,
+	# sans quoi un rafraichissement sur /clients/12 donnerait une erreur 404.
+	handle {
+		root * /srv
+		try_files {path} /index.html
+		file_server
+	}
+}

@@ -1,0 +1,43 @@
+{
+  "name": "@drictranberd/socle-ui",
+  "version": "1.0.0",
+  "description": "Librairie Angular partagee : design system, ossature, authentification, theme clair et sombre",
+  "license": "UNLICENSED",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/drictranberd/socle.git",
+    "directory": "ui-lib"
+  },
+  "scripts": {
+    "build": "ng-packagr -p ng-package.json -c tsconfig.lib.json",
+    "prepublishOnly": "npm run build"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
+  "exports": {
+    "./styles/*": "./styles/*"
+  },
+  "peerDependencies": {
+    "@angular/common": "^21.2.0",
+    "@angular/core": "^21.2.0",
+    "@angular/forms": "^21.2.0",
+    "@angular/router": "^21.2.0",
+    "rxjs": "^7.8.0"
+  },
+  "dependencies": {
+    "tslib": "^2.8.0"
+  },
+  "devDependencies": {
+    "@angular/common": "^21.2.8",
+    "@angular/compiler": "^21.2.8",
+    "@angular/compiler-cli": "^21.2.8",
+    "@angular/core": "^21.2.8",
+    "@angular/forms": "^21.2.8",
+    "@angular/router": "^21.2.8",
+    "ng-packagr": "^21.2.0",
+    "rxjs": "~7.8.0",
+    "typescript": "~5.9.0"
+  },
+  "sideEffects": false
+}

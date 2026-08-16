@@ -1,0 +1,118 @@
+# Pile complete d'un client : base, service d'authentification, API metier, serveur web.
+#
+#   cp .env.exemple .env   puis renseigner les valeurs
+#   docker compose up -d --build
+#
+# Le contexte de construction est le dossier parent (socle/) car les images ont besoin
+# de auth-lib et des sources des projets.
+
+name: socle-${CLIENT:-local}
+
+services:
+
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: socle_auth
+    volumes:
+      - db-data:/var/lib/postgresql/data
+      # Cree la seconde base au tout premier demarrage, quand le volume est encore vide.
+      - ./postgres-init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    # La base n'est pas exposee sur le reseau de l'hote : seuls les conteneurs la joignent.
+    expose:
+      - "5432"
+
+  auth:
+    # Image publiee, epinglee sur une version precise. Jamais "latest" : un deploiement
+    # doit produire exactement le meme resultat aujourd'hui et dans six mois.
+    #   docker login ghcr.io -u drictranberd    (jeton avec read:packages)
+    image: ghcr.io/drictranberd/socle-auth-service:${SOCLE_VERSION}
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_HOST: db
+      DB_NAME: socle_auth
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      COOKIE_DOMAIN: ${COOKIE_DOMAIN:-}
+      COOKIE_SECURE: ${COOKIE_SECURE:-true}
+      ALLOWED_ORIGINS: ${PUBLIC_URL}
+      SOCLE_BOOTSTRAP_APP_CODE: ${APP_CODE}
+      SOCLE_BOOTSTRAP_APP_NAME: ${APP_NAME}
+      SOCLE_BOOTSTRAP_FRONT_URL: ${PUBLIC_URL}
+      SOCLE_BOOTSTRAP_AUTH_MODES: ${AUTH_MODES:-LOCAL}
+      SOCLE_BOOTSTRAP_SERVICE_KEY: ${AUTH_SERVICE_KEY}
+      SOCLE_BOOTSTRAP_ADMIN_EMAIL: ${ADMIN_EMAIL}
+      SOCLE_BOOTSTRAP_ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      SOCLE_BOOTSTRAP_OIDC_ISSUER_URL: ${OIDC_ISSUER_URL:-}
+      SOCLE_BOOTSTRAP_OIDC_CLIENT_ID: ${OIDC_CLIENT_ID:-}
+      SOCLE_BOOTSTRAP_OIDC_CLIENT_SECRET: ${OIDC_CLIENT_SECRET:-}
+      SOCLE_BOOTSTRAP_OIDC_REDIRECT_URI: ${PUBLIC_URL}/api/oauth2/${APP_CODE}/redirect/OIDC
+    expose:
+      - "8080"
+
+  api:
+    # L'API metier est propre au client : elle se construit depuis les sources.
+    # Le secret donne acces a auth-lib sur GitHub Packages sans laisser le jeton
+    # dans l'image.
+    build:
+      context: ../backend
+      secrets:
+        - maven_settings
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+      auth:
+        condition: service_started
+    environment:
+      DB_HOST: db
+      DB_NAME: socle
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      AUTH_URL: http://auth:8080
+      APP_CODE: ${APP_CODE}
+      AUTH_SERVICE_KEY: ${AUTH_SERVICE_KEY}
+      CORS_ORIGINS: ${PUBLIC_URL}
+    expose:
+      - "8081"
+
+  web:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      - api
+      - auth
+    environment:
+      DOMAINE: ${DOMAINE}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ../frontend/dist/browser:/srv:ro
+      # Certificats et cles : a conserver entre deux redemarrages, sous peine de
+      # redemander un certificat a chaque fois et d'atteindre les quotas.
+      - caddy-data:/data
+      - caddy-config:/config
+
+volumes:
+  db-data:
+  caddy-data:
+  caddy-config:
+
+secrets:
+  # settings.xml contenant le jeton GitHub Packages, en lecture seule.
+  # Voir doc/11-versions.md.
+  maven_settings:
+    file: ${HOME}/.m2/settings.xml

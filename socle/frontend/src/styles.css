@@ -1,0 +1,16 @@
+/* Design system partage, resolu depuis node_modules. */
+@import '@drictranberd/socle-ui/styles/socle.css';
+
+/* Couleur d'accent propre a cette application.
+   Retirer ce bloc pour conserver le bleu par defaut. */
+[data-theme="light"] {
+  --accent: #0ea5e9;
+  --accent-hover: #0284c7;
+  --accent-light: #e0f2fe;
+}
+
+[data-theme="dark"] {
+  --accent: #38bdf8;
+  --accent-hover: #7dd3fc;
+  --accent-light: #0c4a6e;
+}

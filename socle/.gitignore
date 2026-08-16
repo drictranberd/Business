@@ -1,0 +1,27 @@
+# Secrets — ne jamais versionner
+deploy/.env
+*.pem
+*.key
+
+# Java
+target/
+*.jar
+!.mvn/wrapper/maven-wrapper.jar
+
+# Node et Angular
+node_modules/
+dist/
+out-tsc/
+.angular/
+# Archives produites par npm pack lors d'un essai local de la librairie
+*.tgz
+
+# Outils
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+
+# Sauvegardes locales
+*.sql.gz

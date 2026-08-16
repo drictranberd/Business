@@ -1,0 +1,20 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended"],
+  "packageRules": [
+    {
+      "matchPackageNames": ["com.socle:socle-bom", "@drictranberd/socle-ui"],
+      "groupName": "socle",
+      "labels": ["socle"],
+      "automerge": false
+    },
+    {
+      "matchUpdateTypes": ["patch", "minor"],
+      "matchPackageNames": ["org.springframework.boot:**", "@angular/**"],
+      "groupName": "cadres applicatifs"
+    }
+  ],
+  "vulnerabilityAlerts": {
+    "labels": ["securite"]
+  }
+}

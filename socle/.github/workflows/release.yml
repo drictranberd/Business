@@ -1,0 +1,108 @@
+name: Publication
+
+# Un tag v1.2.0 publie les quatre artefacts sous cette meme version :
+#   com.socle:auth-lib:1.2.0
+#   com.socle:socle-bom:1.2.0
+#   @drictranberd/socle-ui@1.2.0
+#   ghcr.io/drictranberd/socle-auth-service:1.2.0
+#
+# Le numero est porte par le tag, jamais par un commit de version. Une version
+# publiee correspond donc toujours exactement a un point de l'historique.
+#
+#   git tag -a v1.2.0 -m "Ajout du mode local" && git push origin v1.2.0
+
+on:
+  push:
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+
+  version:
+    name: Version
+    runs-on: ubuntu-latest
+    outputs:
+      numero: ${{ steps.extraire.outputs.numero }}
+    steps:
+      - id: extraire
+        run: echo "numero=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+
+  java:
+    name: Artefacts Java
+    needs: version
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: temurin
+          cache: maven
+          server-id: github
+          server-username: GITHUB_ACTOR
+          server-password: GITHUB_TOKEN
+
+      - name: Positionner la version depuis le tag
+        run: |
+          mvn -B -f auth-lib/pom.xml versions:set -DnewVersion=${{ needs.version.outputs.numero }} -DgenerateBackupPoms=false
+          mvn -B -f bom/pom.xml versions:set -DnewVersion=${{ needs.version.outputs.numero }} -DgenerateBackupPoms=false
+          mvn -B -f bom/pom.xml versions:set-property -Dproperty=auth-lib.version -DnewVersion=${{ needs.version.outputs.numero }} -DgenerateBackupPoms=false
+
+      - name: Publier
+        env:
+          GITHUB_ACTOR: ${{ github.actor }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mvn -B -f auth-lib/pom.xml clean deploy
+          mvn -B -f bom/pom.xml clean deploy
+
+  angular:
+    name: Librairie Angular
+    needs: version
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          registry-url: https://npm.pkg.github.com
+          scope: '@drictranberd'
+
+      - name: Construire et publier
+        working-directory: ui-lib
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          npm ci
+          npm version ${{ needs.version.outputs.numero }} --no-git-tag-version
+          npm run build
+          # ng-packagr recopie le package.json dans dist : c'est ce dossier qui est publie.
+          cp .npmrc dist/.npmrc 2>/dev/null || true
+          npm publish ./dist
+
+  image:
+    name: Image du service d'authentification
+    needs: version
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: docker/build-push-action@v6
+        with:
+          context: auth-service
+          file: auth-service/Dockerfile
+          push: true
+          tags: |
+            ghcr.io/drictranberd/socle-auth-service:${{ needs.version.outputs.numero }}
+            ghcr.io/drictranberd/socle-auth-service:latest

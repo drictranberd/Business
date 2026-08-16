@@ -1,0 +1,39 @@
+# Registre npm local, utilise par publier-local.sh.
+#
+# Il ne sert qu'a heberger @drictranberd/socle-ui sur le poste de developpement,
+# le temps de valider une version avant de la publier sur GitHub Packages.
+#
+# Ne jamais s'en servir pour un deploiement client : aucune donnee n'y est durable
+# et n'importe quel compte cree ici peut publier.
+
+storage: /verdaccio/storage/data
+
+auth:
+  htpasswd:
+    file: /verdaccio/storage/htpasswd
+    # Le script cree un unique compte de service au premier lancement.
+    max_users: 5
+
+uplinks:
+  npmjs:
+    url: https://registry.npmjs.org/
+
+packages:
+  # Les paquets du socle vivent ici et nulle part ailleurs : pas de proxy, sinon
+  # une version absente en local serait cherchee sur npm public, ou elle n'existe pas.
+  '@drictranberd/*':
+    access: $all
+    publish: $authenticated
+    unpublish: $authenticated
+
+  # Le reste est relaye vers npm public. Utile si un jour ce registre sert
+  # d'unique source pour une installation complete.
+  '**':
+    access: $all
+    publish: $authenticated
+    proxy: npmjs
+
+log:
+  type: stdout
+  format: pretty
+  level: warn

@@ -1,5 +1,6 @@
 package com.socle.auth.config;
 
+import jakarta.servlet.DispatcherType;
 import java.util.List;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -31,6 +32,11 @@ public class SecurityConfig {
             .csrf(AbstractHttpConfigurer::disable)
             .cors(Customizer.withDefaults())
             .authorizeHttpRequests(requests -> requests
+                // Quand un controleur leve une erreur, le conteneur redistribue la requete
+                // vers /error. Cette redistribution repasse par la chaine de securite : sans
+                // cette autorisation, anyRequest().denyAll() la refuse et toute erreur, quelle
+                // qu'elle soit, ressort en 403. Un 401 devient alors indiscernable d'un 500.
+                .dispatcherTypeMatchers(DispatcherType.ERROR, DispatcherType.FORWARD).permitAll()
                 // Ces endpoints portent eux-memes leur controle : cookie de session pour
                 // ceux destines aux fronts, cle de service pour ceux destines aux backs.
                 .requestMatchers("/api/auth/**", "/api/oauth2/**", "/api/sessions/**",

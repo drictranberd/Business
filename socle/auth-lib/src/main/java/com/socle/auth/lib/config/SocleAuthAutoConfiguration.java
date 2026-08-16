@@ -3,6 +3,7 @@ package com.socle.auth.lib.config;
 import com.socle.auth.lib.client.AuthClient;
 import com.socle.auth.lib.client.ModuleSynchronizer;
 import com.socle.auth.lib.filter.SessionAuthenticationFilter;
+import jakarta.servlet.DispatcherType;
 import java.util.List;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
@@ -100,6 +101,12 @@ public class SocleAuthAutoConfiguration {
                 .sessionManagement(session ->
                     session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(requests -> requests
+                    // Quand un controleur leve une erreur, le conteneur redistribue la
+                    // requete vers /error. Cette redistribution repasse par la chaine de
+                    // securite : sans cette autorisation, une erreur survenue dans un
+                    // traitement authentifie ressort en 403 au lieu de son vrai code.
+                    .dispatcherTypeMatchers(DispatcherType.ERROR, DispatcherType.FORWARD)
+                        .permitAll()
                     .requestMatchers(publicPaths).permitAll()
                     .anyRequest().authenticated())
                 // Renvoie 401 au lieu d'une redirection vers une page de login inexistante.

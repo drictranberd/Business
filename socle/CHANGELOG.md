@@ -9,6 +9,19 @@ Un même numéro couvre les quatre artefacts : `com.socle:auth-lib`, `com.socle:
 
 ## [Non publié]
 
+## [1.1.1]
+
+### Corrigé
+
+- **Toute réponse d'erreur ressortait en `403`**, quel que soit son code réel. Quand un
+  contrôleur lève une erreur, le conteneur redistribue la requête vers `/error` ; cette
+  redistribution repasse par la chaîne de sécurité, où `anyRequest().denyAll()` la refusait.
+  Un `401` devenait indiscernable d'un `500`, et le message d'erreur était perdu.
+
+  Le défaut existait depuis la `1.0.0`, invisible tant que seuls les cas nominaux étaient
+  vérifiés. Corrigé dans `auth-service` et dans la chaîne par défaut de `auth-lib`, en
+  autorisant explicitement les redistributions `ERROR` et `FORWARD`.
+
 ## [1.1.0]
 
 Modules, droits par module, et administration depuis l'application.

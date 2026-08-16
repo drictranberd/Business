@@ -9,6 +9,19 @@ Un même numéro couvre les quatre artefacts : `com.socle:auth-lib`, `com.socle:
 
 ## [Non publié]
 
+## [1.0.2]
+
+### Corrigé
+
+- Construction de l'image `auth-service` : le service importait `socle-bom`, introuvable
+  depuis le contexte Docker qui ne contient que son propre dossier. Le BOM n'y servait qu'aux
+  versions Testcontainers, désormais déclarées directement. Le service redevient constructible
+  à partir de son seul dossier, ce dont dépend son image.
+
+  Conséquence assumée : la version de Testcontainers est déclarée à deux endroits,
+  `auth-service` et `socle-bom`. Les aligner à la main coûte moins cher que de rendre l'image
+  dépendante d'un artefact publié — et donc l'ordre des tâches de publication significatif.
+
 ## [1.0.1]
 
 ### Ajouté

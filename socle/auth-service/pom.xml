@@ -28,18 +28,26 @@
 	</scm>
 	<properties>
 		<java.version>21</java.version>
-		<socle-bom.version>1.0.0-SNAPSHOT</socle-bom.version>
+		<!-- Spring Boot 4 ne gere plus les versions de Testcontainers. -->
+		<testcontainers.version>1.21.4</testcontainers.version>
 	</properties>
 
-	<!-- Importe uniquement pour aligner les versions des dependances communes au socle,
-	     Testcontainers notamment. Le service n'utilise pas auth-lib : il produit les
-	     sessions que celle-ci consomme. -->
+	<!--
+	  Ce service ne depend d'aucun artefact du socle : il produit les sessions que auth-lib
+	  consomme, sans reciprocite. Il n'importe donc pas socle-bom, et reste constructible a
+	  partir de son seul dossier - ce dont depend la construction de son image Docker, dont
+	  le contexte ne contient rien d'autre.
+
+	  Consequence assumee : la version de Testcontainers est declaree ici et dans socle-bom.
+	  Les garder alignees a la main coute moins cher que de rendre l'image dependante d'un
+	  artefact publie.
+	-->
 	<dependencyManagement>
 		<dependencies>
 			<dependency>
-				<groupId>com.socle</groupId>
-				<artifactId>socle-bom</artifactId>
-				<version>${socle-bom.version}</version>
+				<groupId>org.testcontainers</groupId>
+				<artifactId>testcontainers-bom</artifactId>
+				<version>${testcontainers.version}</version>
 				<type>pom</type>
 				<scope>import</scope>
 			</dependency>

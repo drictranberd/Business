@@ -56,6 +56,7 @@ public class ClientController {
     }
 
     @PostMapping
+    @PreAuthorize("hasAuthority('RIGHT_CLIENTS_ECRIRE')")
     public ResponseEntity<ClientDto.Lecture> creer(@Valid @RequestBody ClientDto.Ecriture demande,
                                                    @CurrentUser UserSession utilisateur) {
         ClientDto.Lecture cree = service.creer(demande);
@@ -64,6 +65,7 @@ public class ClientController {
     }
 
     @PutMapping("/{id}")
+    @PreAuthorize("hasAuthority('RIGHT_CLIENTS_ECRIRE')")
     public ClientDto.Lecture modifier(@PathVariable("id") Long id,
                                       @Valid @RequestBody ClientDto.Ecriture demande) {
         return service.modifier(id, demande);

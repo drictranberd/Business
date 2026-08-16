@@ -3,6 +3,7 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { NavItem } from '../../models/nav.model';
 import { AuthService } from '../../services/auth.service';
 import { ThemeService } from '../../services/theme.service';
+import { BrandingService } from '../../services/branding.service';
 import { APP_CONFIG } from '../../services/tokens';
 
 /**
@@ -24,13 +25,13 @@ import { APP_CONFIG } from '../../services/tokens';
 
       <aside class="sidebar">
         <div class="sidebar-header">
-          @if (appConfig.logoImage) {
-            <img class="logo-image" [src]="appConfig.logoImage" [alt]="appConfig.appName" />
+          @if (branding.logo()) {
+            <img class="logo-image" [src]="branding.logo()" [alt]="branding.nom()" />
           } @else {
-            <span class="logo-icon">{{ appConfig.logoIcon ?? appConfig.appName.charAt(0) }}</span>
+            <span class="logo-icon">{{ branding.initiale() }}</span>
           }
           @if (!collapsed()) {
-            <span class="app-name">{{ appConfig.appName }}</span>
+            <span class="app-name">{{ branding.nom() }}</span>
           }
         </div>
 
@@ -286,6 +287,7 @@ export class SocleLayoutComponent {
   readonly authService = inject(AuthService);
   readonly themeService = inject(ThemeService);
   readonly appConfig = inject(APP_CONFIG);
+  readonly branding = inject(BrandingService);
 
   readonly collapsed = signal(localStorage.getItem('socle-sidebar-collapsed') === 'true');
   readonly menuOpen = signal(false);

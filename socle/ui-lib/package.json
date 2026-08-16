@@ -1,6 +1,6 @@
 {
   "name": "@drictranberd/socle-ui",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Librairie Angular partagee : design system, ossature, authentification, theme clair et sombre",
   "license": "UNLICENSED",
   "repository": {

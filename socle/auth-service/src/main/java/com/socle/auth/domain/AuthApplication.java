@@ -38,6 +38,27 @@ public class AuthApplication {
     @Column(name = "front_url", nullable = false, length = 500)
     private String frontUrl;
 
+    // --- Apparence, servie au front avant meme la connexion -------------------------
+
+    @Column(length = 300)
+    private String subtitle;
+
+    /** URL ou image encodee en donnees. Vide : la premiere lettre du nom est utilisee. */
+    @Column(columnDefinition = "text")
+    private String logo;
+
+    @Column(name = "accent_color", nullable = false, length = 20)
+    private String accentColor = "#4f6ef7";
+
+    @Column(name = "accent_hover_color", nullable = false, length = 20)
+    private String accentHoverColor = "#3b5ae0";
+
+    @Column(name = "accent_light_color", nullable = false, length = 20)
+    private String accentLightColor = "#eef1fe";
+
+    @Column(name = "default_route", nullable = false, length = 200)
+    private String defaultRoute = "/";
+
     /** Modes actifs, stockes en liste separee par des virgules, ex. {@code LOCAL,OIDC}. */
     @Column(name = "auth_modes", nullable = false, length = 100)
     private String authModes = AuthMode.LOCAL.name();
@@ -111,6 +132,18 @@ public class AuthApplication {
     public void setDisplayName(String displayName) { this.displayName = displayName; }
     public String getFrontUrl() { return frontUrl; }
     public void setFrontUrl(String frontUrl) { this.frontUrl = frontUrl; }
+    public String getSubtitle() { return subtitle; }
+    public void setSubtitle(String subtitle) { this.subtitle = subtitle; }
+    public String getLogo() { return logo; }
+    public void setLogo(String logo) { this.logo = logo; }
+    public String getAccentColor() { return accentColor; }
+    public void setAccentColor(String accentColor) { this.accentColor = accentColor; }
+    public String getAccentHoverColor() { return accentHoverColor; }
+    public void setAccentHoverColor(String accentHoverColor) { this.accentHoverColor = accentHoverColor; }
+    public String getAccentLightColor() { return accentLightColor; }
+    public void setAccentLightColor(String accentLightColor) { this.accentLightColor = accentLightColor; }
+    public String getDefaultRoute() { return defaultRoute; }
+    public void setDefaultRoute(String defaultRoute) { this.defaultRoute = defaultRoute; }
     public String getAuthModes() { return authModes; }
     public void setAuthModes(String authModes) { this.authModes = authModes; }
     public String getOidcIssuerUrl() { return oidcIssuerUrl; }

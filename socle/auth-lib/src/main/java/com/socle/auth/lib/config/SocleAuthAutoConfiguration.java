@@ -1,6 +1,7 @@
 package com.socle.auth.lib.config;
 
 import com.socle.auth.lib.client.AuthClient;
+import com.socle.auth.lib.client.ModuleSynchronizer;
 import com.socle.auth.lib.filter.SessionAuthenticationFilter;
 import java.util.List;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
@@ -50,6 +51,17 @@ public class SocleAuthAutoConfiguration {
     public SessionAuthenticationFilter socleSessionAuthenticationFilter(AuthClient client,
                                                                        AuthProperties properties) {
         return new SessionAuthenticationFilter(client, properties);
+    }
+
+    /**
+     * Declare les modules de cette application au demarrage.
+     * Sans module declare dans {@code socle.auth.modules}, le traitement ne fait rien.
+     */
+    @Bean
+    @ConditionalOnMissingBean
+    public ModuleSynchronizer socleModuleSynchronizer(RestClient.Builder builder,
+                                                      AuthProperties properties) {
+        return new ModuleSynchronizer(builder, properties);
     }
 
     @Bean

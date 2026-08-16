@@ -22,7 +22,7 @@ services:
       # Cree la seconde base au tout premier demarrage, quand le volume est encore vide.
       - ./postgres-init:/docker-entrypoint-initdb.d:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${DB_USER}"]
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER} -d socle_auth"]
       interval: 10s
       timeout: 5s
       retries: 5

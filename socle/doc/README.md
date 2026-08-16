@@ -17,6 +17,7 @@ Point d'entrée unique. Chaque fiche traite un sujet et se lit indépendamment.
 | [09 — Dépannage](09-depannage.md) | Quelque chose ne marche pas. |
 | [10 — Décisions techniques](10-decisions.md) | Comprendre *pourquoi* un choix a été fait avant de le remettre en cause. |
 | [11 — Gestion des versions](11-versions.md) | Publier une version, monter de version dans un projet client, s'authentifier au registre. |
+| [12 — Modules, droits et administration](12-modules-et-droits.md) | Déclarer un module, attribuer les droits, configurer le SSO et l'apparence depuis l'application. |
 
 ## Par rôle
 
@@ -24,6 +25,8 @@ Point d'entrée unique. Chaque fiche traite un sujet et se lit indépendamment.
 puis [02](02-authentification.md) et [04](04-base-de-donnees.md) au fil des besoins.
 
 **Je corrige une librairie du socle** → [11](11-versions.md).
+
+**J'ajoute un écran et ses droits** → [12](12-modules-et-droits.md).
 
 **Je mets un client en production** → [07](07-deploiement.md), puis [03](03-securite.md) en
 relecture, puis [08](08-exploitation.md) pour la suite.

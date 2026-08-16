@@ -140,9 +140,17 @@ des essais répétés — attendre une heure.
 
 ### `401 Unauthorized` en récupérant `auth-lib` ou `@drictranberd/socle-ui`
 
-GitHub Packages exige un jeton **même en lecture**. Vérifier que `GITHUB_TOKEN` (Maven) ou
-`NODE_AUTH_TOKEN` (npm) est défini dans l'environnement, et que le jeton porte le droit
-`read:packages`. Voir [11 — Gestion des versions](11-versions.md).
+GitHub Packages exige un jeton **même en lecture**. Vérifier que `PERSONAL_GITHUB_TOKEN` est
+défini dans l'environnement — Maven et npm lisent la même variable — et que le jeton porte le
+droit `read:packages`. Voir [11 — Gestion des versions](11-versions.md).
+
+Sous Windows, une variable créée après le démarrage d'un terminal n'y est pas visible : les
+processus héritent de l'environnement figé à leur lancement. Rouvrir le terminal, ou recharger
+la variable :
+
+```powershell
+$env:PERSONAL_GITHUB_TOKEN = [Environment]::GetEnvironmentVariable('PERSONAL_GITHUB_TOKEN','User')
+```
 
 ### Maven ne trouve pas un SNAPSHOT
 

@@ -55,6 +55,11 @@ jobs:
         working-directory: socle/ui-lib
         run: |
           npm install --no-audit --no-fund
+          # Version unique par execution : npm met ses paquets en cache par nom et
+          # version. Republier deux contenus differents sous le meme numero ferait
+          # reinstaller l'ancien depuis le cache, et la verification porterait sur des
+          # sources qui ne sont plus celles du depot.
+          npm pkg set version=0.0.0-ci.${GITHUB_SHA::7}
           npm run build
           npm pack ./dist --pack-destination .
 

@@ -23,7 +23,7 @@ déploiement.
 
 ```bash
 # Image Docker
-echo "$GITHUB_TOKEN" | docker login ghcr.io -u drictranberd --password-stdin
+echo "$PERSONAL_GITHUB_TOKEN" | docker login ghcr.io -u drictranberd --password-stdin
 
 # Librairie Maven, utilisée à la construction de l'API métier
 mkdir -p ~/.m2 && cat > ~/.m2/settings.xml <<'XML'
@@ -32,7 +32,7 @@ mkdir -p ~/.m2 && cat > ~/.m2/settings.xml <<'XML'
     <server>
       <id>github</id>
       <username>drictranberd</username>
-      <password>${env.GITHUB_TOKEN}</password>
+      <password>${env.PERSONAL_GITHUB_TOKEN}</password>
     </server>
   </servers>
 </settings>

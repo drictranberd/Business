@@ -2,6 +2,7 @@ package com.socle.auth.service;
 
 import com.socle.auth.domain.AppUser;
 import com.socle.auth.domain.AuthApplication;
+import com.socle.auth.domain.RightScope;
 import com.socle.auth.dto.UserSessionResponse;
 import com.socle.auth.repository.AppUserRepository;
 import java.time.Instant;
@@ -137,14 +138,21 @@ public class AppUserService {
         repository.save(user);
     }
 
+    /**
+     * Batit la session a partir des droits attribues.
+     *
+     * <p>Les droits sont regroupes par module en base, pour rester administrables. Ils
+     * redeviennent ici deux listes plates selon leur portee : c'est ce qui permet
+     * d'introduire les modules sans modifier le contrat que consomment les backs metier.
+     */
     public UserSessionResponse toResponse(AppUser user, String identityProvider) {
         return new UserSessionResponse(
             user.getEmail(),
             user.getFirstName(),
             user.getLastName(),
             identityProvider,
-            List.copyOf(user.getFrontRights()),
-            List.copyOf(user.getBackRights()),
+            user.codesDroits(RightScope.FRONT),
+            user.codesDroits(RightScope.BACK),
             user.isMustChangePassword());
     }
 }

@@ -31,7 +31,10 @@ public class SecurityConfig {
             .csrf(AbstractHttpConfigurer::disable)
             .cors(Customizer.withDefaults())
             .authorizeHttpRequests(requests -> requests
-                .requestMatchers("/api/auth/**", "/api/oauth2/**", "/api/sessions/**").permitAll()
+                // Ces endpoints portent eux-memes leur controle : cookie de session pour
+                // ceux destines aux fronts, cle de service pour ceux destines aux backs.
+                .requestMatchers("/api/auth/**", "/api/oauth2/**", "/api/sessions/**",
+                    "/api/admin/**", "/api/modules/**").permitAll()
                 .requestMatchers("/actuator/health", "/actuator/health/**").permitAll()
                 .anyRequest().denyAll())
             .httpBasic(AbstractHttpConfigurer::disable)
@@ -53,7 +56,8 @@ public class SecurityConfig {
         // Le cookie de session accompagne les requetes : les origines doivent etre enumerees,
         // le navigateur refuse un joker des lors que les identifiants sont transmis.
         configuration.setAllowedOrigins(properties.getAllowedOrigins());
-        configuration.setAllowedMethods(List.of("GET", "POST", "OPTIONS"));
+        // PUT et DELETE sont utilises par l'ecran d'administration.
+        configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
         configuration.setAllowedHeaders(List.of("*"));
         configuration.setAllowCredentials(true);
         configuration.setMaxAge(3600L);

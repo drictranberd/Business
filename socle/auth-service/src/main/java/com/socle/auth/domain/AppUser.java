@@ -1,14 +1,14 @@
 package com.socle.auth.domain;
 
-import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
-import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
+import jakarta.persistence.JoinTable;
+import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.PreUpdate;
@@ -16,6 +16,7 @@ import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
 import java.time.Instant;
 import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Set;
 
 /**
@@ -63,17 +64,18 @@ public class AppUser {
     @Column(nullable = false)
     private boolean active = true;
 
-    /** Droits interpretes par le front pour afficher ou masquer des ecrans. */
-    @ElementCollection(fetch = FetchType.EAGER)
-    @CollectionTable(name = "app_user_front_right", joinColumns = @JoinColumn(name = "user_id"))
-    @Column(name = "code", nullable = false, length = 100)
-    private Set<String> frontRights = new LinkedHashSet<>();
-
-    /** Droits interpretes par le back, exposes en authorities {@code RIGHT_*}. */
-    @ElementCollection(fetch = FetchType.EAGER)
-    @CollectionTable(name = "app_user_back_right", joinColumns = @JoinColumn(name = "user_id"))
-    @Column(name = "code", nullable = false, length = 100)
-    private Set<String> backRights = new LinkedHashSet<>();
+    /**
+     * Droits attribues, tous modules confondus.
+     *
+     * <p>Le regroupement par module ne sert qu'a l'administration : au moment de batir une
+     * session, les droits redeviennent deux listes plates selon leur portee. C'est ce qui
+     * permet d'introduire les modules sans toucher au contrat que consomment les backs metier.
+     */
+    @ManyToMany(fetch = FetchType.EAGER)
+    @JoinTable(name = "app_user_module_right",
+        joinColumns = @JoinColumn(name = "user_id"),
+        inverseJoinColumns = @JoinColumn(name = "module_right_id"))
+    private Set<ModuleRight> droits = new LinkedHashSet<>();
 
     @Column(name = "last_login_at")
     private Instant lastLoginAt;
@@ -117,10 +119,26 @@ public class AppUser {
     public void setMustChangePassword(boolean mustChangePassword) { this.mustChangePassword = mustChangePassword; }
     public boolean isActive() { return active; }
     public void setActive(boolean active) { this.active = active; }
-    public Set<String> getFrontRights() { return frontRights; }
-    public void setFrontRights(Set<String> frontRights) { this.frontRights = frontRights; }
-    public Set<String> getBackRights() { return backRights; }
-    public void setBackRights(Set<String> backRights) { this.backRights = backRights; }
+    public Set<ModuleRight> getDroits() { return droits; }
+    public void setDroits(Set<ModuleRight> droits) { this.droits = droits; }
+
+    /**
+     * Codes des droits actifs de la portee demandee.
+     * Les droits desactives, issus d'un module dont le code a evolue, sont ignores.
+     */
+    public List<String> codesDroits(RightScope portee) {
+        return droits.stream()
+            .filter(ModuleRight::isActif)
+            .filter(droit -> droit.getPortee() == portee)
+            .map(ModuleRight::getCode)
+            .distinct()
+            .sorted()
+            .toList();
+    }
+
+    public boolean aLeDroit(String code) {
+        return droits.stream().anyMatch(droit -> droit.isActif() && droit.getCode().equals(code));
+    }
     public Instant getLastLoginAt() { return lastLoginAt; }
     public void setLastLoginAt(Instant lastLoginAt) { this.lastLoginAt = lastLoginAt; }
     public Instant getCreatedAt() { return createdAt; }

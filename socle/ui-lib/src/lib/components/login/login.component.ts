@@ -3,6 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AuthProviders } from '../../models/user.model';
 import { AuthService } from '../../services/auth.service';
+import { BrandingService } from '../../services/branding.service';
 import { ThemeService } from '../../services/theme.service';
 import { APP_CONFIG } from '../../services/tokens';
 
@@ -22,14 +23,14 @@ import { APP_CONFIG } from '../../services/tokens';
       <div class="login-card">
 
         <div class="login-logo">
-          @if (appConfig.logoImage) {
-            <img class="logo-image" [src]="appConfig.logoImage" [alt]="appConfig.appName" />
+          @if (branding.logo()) {
+            <img class="logo-image" [src]="branding.logo()" [alt]="branding.nom()" />
           } @else {
-            <span class="logo-icon">{{ appConfig.logoIcon ?? appConfig.appName.charAt(0) }}</span>
-            <h1>{{ appConfig.appName }}</h1>
+            <span class="logo-icon">{{ branding.initiale() }}</span>
+            <h1>{{ branding.nom() }}</h1>
           }
-          @if (appConfig.appSubtitle) {
-            <p class="login-subtitle">{{ appConfig.appSubtitle }}</p>
+          @if (branding.sousTitre()) {
+            <p class="login-subtitle">{{ branding.sousTitre() }}</p>
           }
         </div>
 
@@ -198,6 +199,7 @@ export class SocleLoginComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   readonly themeService = inject(ThemeService);
   readonly appConfig = inject(APP_CONFIG);
+  readonly branding = inject(BrandingService);
 
   email = '';
   password = '';
@@ -212,8 +214,12 @@ export class SocleLoginComponent implements OnInit {
       this.error.set('La connexion par SSO a echoue. Contactez votre administrateur.');
     }
 
+    // Charge nom, logo et couleurs avant tout : la page de connexion doit s'afficher aux
+    // couleurs du client, pas a celles compilees par defaut.
+    await this.branding.charger();
+
     if (await this.authService.checkSession()) {
-      await this.router.navigate([this.appConfig.defaultRoute]);
+      await this.router.navigate([this.branding.routeParDefaut()]);
       return;
     }
 
@@ -236,7 +242,7 @@ export class SocleLoginComponent implements OnInit {
       const session = await this.authService.loginLocal(this.email, this.password);
       const target = session.mustChangePassword
         ? '/changer-mot-de-passe'
-        : this.appConfig.defaultRoute;
+        : this.branding.routeParDefaut();
       await this.router.navigate([target]);
     } catch (cause: any) {
       // Le detail de l'echec reste cote serveur : indiquer si le compte existe renseignerait

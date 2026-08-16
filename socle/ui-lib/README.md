@@ -15,7 +15,7 @@ sombre. Publiée sur GitHub Packages, consommée par version.
 Puis :
 
 ```bash
-export NODE_AUTH_TOKEN=ghp_xxxxx        # jeton avec read:packages
+export PERSONAL_GITHUB_TOKEN=ghp_xxxxx        # jeton avec read:packages
 npm install @drictranberd/socle-ui
 ```
 

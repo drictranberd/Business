@@ -45,6 +45,21 @@ public class AuthProperties {
     /** Laisser la librairie declarer la chaine de filtres Spring Security par defaut. */
     private boolean autoSecurity = true;
 
+    /**
+     * Modules portes par ce back metier, pousses au service d'authentification au demarrage.
+     * Generalement un seul. Vide : aucune synchronisation n'a lieu.
+     */
+    private List<ModuleProperties> modules = new java.util.ArrayList<>();
+
+    /**
+     * Faire echouer le demarrage si la synchronisation des modules echoue.
+     *
+     * <p>Faux par defaut : un service d'authentification momentanement indisponible ne doit
+     * pas empecher l'application de demarrer, d'autant que la synchronisation est rejouee au
+     * demarrage suivant. Passer a vrai en integration, ou l'ecart doit etre visible.
+     */
+    private boolean modulesSyncRequired = false;
+
     public String getBaseUrl() { return baseUrl; }
     public void setBaseUrl(String baseUrl) { this.baseUrl = baseUrl; }
     public String getAppCode() { return appCode; }
@@ -61,4 +76,8 @@ public class AuthProperties {
     public void setAllowedOrigins(List<String> allowedOrigins) { this.allowedOrigins = allowedOrigins; }
     public boolean isAutoSecurity() { return autoSecurity; }
     public void setAutoSecurity(boolean autoSecurity) { this.autoSecurity = autoSecurity; }
+    public List<ModuleProperties> getModules() { return modules; }
+    public void setModules(List<ModuleProperties> modules) { this.modules = modules; }
+    public boolean isModulesSyncRequired() { return modulesSyncRequired; }
+    public void setModulesSyncRequired(boolean modulesSyncRequired) { this.modulesSyncRequired = modulesSyncRequired; }
 }

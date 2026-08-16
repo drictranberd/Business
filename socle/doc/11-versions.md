@@ -80,21 +80,22 @@ GitHub Packages exige un jeton **même en lecture**. Créer un jeton classique
     <server>
       <id>github</id>
       <username>drictranberd</username>
-      <password>${env.GITHUB_TOKEN}</password>
+      <password>${env.PERSONAL_GITHUB_TOKEN}</password>
     </server>
   </servers>
 </settings>
 ```
 
-Puis définir `GITHUB_TOKEN` dans l'environnement. Ne jamais écrire le jeton dans le fichier :
+Puis définir `PERSONAL_GITHUB_TOKEN` dans l'environnement. Ne jamais écrire le jeton dans le fichier :
 `settings.xml` finit toujours par être copié quelque part.
 
 ### npm
 
-Le `.npmrc` du projet est déjà en place et lit `NODE_AUTH_TOKEN` dans l'environnement :
+Le `.npmrc` du projet est déjà en place et lit la **même** variable que Maven — un `.npmrc`
+développe n'importe quelle variable d'environnement :
 
 ```bash
-export NODE_AUTH_TOKEN=ghp_xxxxx
+export PERSONAL_GITHUB_TOKEN=ghp_xxxxx
 npm install
 ```
 

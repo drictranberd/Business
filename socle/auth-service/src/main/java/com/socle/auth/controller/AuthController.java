@@ -37,17 +37,20 @@ public class AuthController {
     private final SessionService sessionService;
     private final SessionCookie sessionCookie;
     private final CookieReader cookieReader;
+    private final com.socle.auth.service.AdminService adminService;
 
     public AuthController(AuthService authService,
                           AppUserService userService,
                           SessionService sessionService,
                           SessionCookie sessionCookie,
-                          CookieReader cookieReader) {
+                          CookieReader cookieReader,
+                          com.socle.auth.service.AdminService adminService) {
         this.authService = authService;
         this.userService = userService;
         this.sessionService = sessionService;
         this.sessionCookie = sessionCookie;
         this.cookieReader = cookieReader;
+        this.adminService = adminService;
     }
 
     /** Connexion par identifiant et mot de passe. Disponible si l'application active le mode LOCAL. */
@@ -58,6 +61,17 @@ public class AuthController {
         AuthService.LoginResult result = authService.loginLocal(appCode, request.email(), request.password());
         sessionCookie.write(response, result.sessionToken());
         return result.user();
+    }
+
+    /**
+     * Apparence de l'application : nom, logo, couleurs.
+     *
+     * <p>Volontairement accessible sans session : la page de connexion doit s'afficher aux
+     * couleurs du client avant toute authentification. Ne rien y exposer de confidentiel.
+     */
+    @GetMapping("/branding")
+    public com.socle.auth.dto.AdminDto.Branding branding(@PathVariable("app") String appCode) {
+        return adminService.apparence(appCode);
     }
 
     /** Etat de la session courante. Renvoie 401 si aucune session valide n'accompagne la requete. */

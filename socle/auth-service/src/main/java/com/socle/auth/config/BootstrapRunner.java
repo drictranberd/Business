@@ -1,10 +1,12 @@
 package com.socle.auth.config;
 
+import com.socle.auth.domain.AppModule;
 import com.socle.auth.domain.AppUser;
 import com.socle.auth.domain.AuthApplication;
 import com.socle.auth.repository.AppUserRepository;
 import com.socle.auth.repository.AuthApplicationRepository;
-import java.util.Set;
+import com.socle.auth.service.ModuleService;
+import java.util.LinkedHashSet;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.ApplicationArguments;
@@ -33,15 +35,18 @@ public class BootstrapRunner implements ApplicationRunner {
     private final AuthApplicationRepository applicationRepository;
     private final AppUserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private final ModuleService moduleService;
 
     public BootstrapRunner(BootstrapProperties properties,
                            AuthApplicationRepository applicationRepository,
                            AppUserRepository userRepository,
-                           PasswordEncoder passwordEncoder) {
+                           PasswordEncoder passwordEncoder,
+                           ModuleService moduleService) {
         this.properties = properties;
         this.applicationRepository = applicationRepository;
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
+        this.moduleService = moduleService;
     }
 
     @Override
@@ -75,14 +80,19 @@ public class BootstrapRunner implements ApplicationRunner {
             return;
         }
 
+        // Le module d'administration est fourni par le socle : la migration ne l'a cree que
+        // pour les applications deja en base, il faut donc le poser ici pour une nouvelle.
+        AppModule administration = moduleService.assurerModuleAdministration(application);
+
         AppUser admin = new AppUser();
         admin.setApplication(application);
         admin.setEmail(properties.getAdminEmail());
         admin.setFirstName("Administrateur");
         admin.setLastName("");
         admin.setActive(true);
-        admin.setFrontRights(new java.util.LinkedHashSet<>(Set.of("USERS_READ", "ADMIN")));
-        admin.setBackRights(new java.util.LinkedHashSet<>(Set.of("USERS_READ", "ADMIN")));
+        // Le premier compte recoit tous les droits d'administration : sans cela, personne
+        // ne pourrait ouvrir l'ecran qui sert justement a attribuer les droits.
+        admin.setDroits(new LinkedHashSet<>(administration.getDroits()));
 
         if (properties.getAdminPassword() != null && !properties.getAdminPassword().isBlank()) {
             admin.setPasswordHash(passwordEncoder.encode(properties.getAdminPassword()));

@@ -9,6 +9,47 @@ Un même numéro couvre les quatre artefacts : `com.socle:auth-lib`, `com.socle:
 
 ## [Non publié]
 
+## [1.1.0]
+
+Modules, droits par module, et administration depuis l'application.
+
+**Version mineure, aucune rupture.** Le contrat `UserSession` est inchangé : les droits
+restent deux listes plates. Le regroupement par module ne sert qu'à l'administration, les
+backs métier existants ne voient aucune différence.
+
+### Ajouté
+
+- **Modules** — un module correspond à une application sur mesure déployée chez le client. Il
+  est déclaré par le back métier dans `socle.auth.modules[]` et poussé au service
+  d'authentification au démarrage. Les codes de droits restent donc alignés sur les
+  `@PreAuthorize` du code.
+- **Droits par module**, de portée `FRONT` (affichage) ou `BACK` (protection réelle).
+- **`SocleAdminComponent`** — écran d'administration en trois volets : utilisateurs et matrice
+  des droits, modes de connexion avec configuration SSO, apparence.
+- **Apparence servie par le serveur** — nom, sous-titre, logo et couleurs modifiables sans
+  redéploiement. `GET /api/auth/{app}/branding` est public : la page de connexion s'affiche aux
+  couleurs du client avant toute session.
+- **`BrandingService`** côté front, avec repli sur `APP_CONFIG` compilé pour éviter un
+  clignotement au chargement.
+- Endpoints `/api/admin/{app}/…` : configuration, apparence, connexion, modules, utilisateurs,
+  réinitialisation de mot de passe. Session valide et droit `ADMIN` exigés.
+- Endpoint `POST /api/modules/sync`, réservé aux services et protégé par la clé de service.
+
+### Modifié
+
+- Les droits ne sont plus de simples chaînes rattachées à un utilisateur : ils appartiennent à
+  un module. La migration `V2` reprend l'existant.
+- Désactiver un utilisateur révoque désormais ses sessions immédiatement.
+
+### Notes de migration
+
+Rien à faire dans un projet client au-delà de la montée de version. Deux points à connaître :
+
+- Un back métier qui ne déclare aucun module continue de fonctionner ; ses droits ne seront
+  simplement pas attribuables depuis l'écran d'administration tant qu'ils ne sont pas déclarés.
+- Un droit retiré du code est **désactivé**, pas supprimé : les attributions survivent et
+  reprennent effet s'il revient.
+
 > **1.0.2 est la première version complète.**
 > `1.0.0` et `1.0.1` sont des publications partielles, produites pendant la mise au point de
 > la chaîne : `1.0.1` a bien publié les artefacts Maven et npm, mais pas l'image Docker. Ne

@@ -49,6 +49,35 @@ public void supprimer(@PathVariable Long id) { ... }
 
 Les droits `backRightsCodes` de l'utilisateur deviennent des authorities préfixées `RIGHT_`.
 
+## Déclarer les modules de l'application
+
+Un module correspond à une application sur mesure déployée chez le client. Déclaré ici, il est
+poussé au service d'authentification au démarrage, ce qui rend ses droits attribuables depuis
+l'écran d'administration.
+
+```properties
+socle.auth.modules[0].code=chantiers
+socle.auth.modules[0].libelle=Chantiers
+socle.auth.modules[0].route=/chantiers
+socle.auth.modules[0].position=10
+
+socle.auth.modules[0].droits[0].code=CHANTIERS_LIRE
+socle.auth.modules[0].droits[0].libelle=Consulter les chantiers
+socle.auth.modules[0].droits[0].portee=FRONT
+
+socle.auth.modules[0].droits[1].code=CHANTIERS_ECRIRE
+socle.auth.modules[0].droits[1].libelle=Modifier les chantiers
+socle.auth.modules[0].droits[1].portee=BACK
+```
+
+`FRONT` masque ou affiche un écran, `BACK` devient une authority `RIGHT_*` utilisable dans
+`@PreAuthorize` — seul le second protège réellement.
+
+L'échec de la synchronisation ne bloque pas le démarrage : elle est rejouée au suivant. Pour
+exiger l'inverse en intégration, poser `socle.auth.modules-sync-required=true`.
+
+Détail dans [doc/12 — Modules et droits](../doc/12-modules-et-droits.md).
+
 ## À savoir
 
 - **`@CurrentUser` est la seule source d'identité autorisée.** Ne jamais lire un e-mail ou un
